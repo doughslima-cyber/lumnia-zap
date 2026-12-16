@@ -472,7 +472,16 @@ func sendWhatsAppMessage(client *whatsmeow.Client, recipient string, message str
 			}
 		}
 	} else {
-		msg.Conversation = proto.String(message)
+		texto, mencionados := mencoesDaMensagem(client, recipientJID, message)
+		if len(mencionados) > 0 {
+			message = texto
+			msg.ExtendedTextMessage = &waProto.ExtendedTextMessage{
+				Text:        proto.String(texto),
+				ContextInfo: &waProto.ContextInfo{MentionedJID: mencionados},
+			}
+		} else {
+			msg.Conversation = proto.String(message)
+		}
 	}
 
 	// Send message
