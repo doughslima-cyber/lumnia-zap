@@ -1,0 +1,8 @@
+.env
+.env.*
+*.bak-*
+*.bak2-*
+*.bak-fix-*
+store/
+models/
+__pycache__/
