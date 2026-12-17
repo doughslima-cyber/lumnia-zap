@@ -131,7 +131,8 @@ class ProvedorZap:
                                         error_description="muitos registros na última hora; tente mais tarde")
             if len(self.clientes) >= MAX_CLIENTES:
                 # descarta o mais antigo SEM token ativo (nunca derruba o Claude conectado)
-                em_uso = {v.get("client_id") for v in (*self.acessos.values(), *self.refreshes.values())}
+                em_uso = {v.get("client_id") for v in (*self.acessos.values(), *self.refreshes.values())
+                          if (v.get("expires_at") or 0) > agora}
                 livres = [k for k in self.clientes if k not in em_uso]
                 if not livres:
                     raise RegistrationError(error="invalid_client_metadata",
