@@ -1,0 +1,4 @@
+# Dependencias novas para a transcricao no Lumniazap
+faster-whisper>=1.1,<1.3
+# faster-whisper 1.2.1 quebra com PyAV 19 (av.open perdeu metadata_errors). Testado com 16.1.
+av>=11,<17

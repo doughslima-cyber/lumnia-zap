@@ -1,0 +1,24 @@
+name: lumnia-zap
+
+services:
+  zap:
+    build:
+      context: ..
+      dockerfile: vps/Dockerfile
+    image: lumnia-zap:vps
+    container_name: lumnia-zap
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "127.0.0.1:8090:8081"   # painel (acesse via túnel SSH: localhost:8090)
+      - "127.0.0.1:8765:8765"   # MCP HTTP (publicado pelo cloudflared)
+    volumes:
+      - ./store:/app/whatsapp-bridge/store
+      - ./models:/models        # modelo do whisper (baixado na 1ª transcrição)
+    networks:
+      - default
+      - eleve-network   # o túnel eleve (devsrun.com) alcança http://lumnia-zap:8765
+
+networks:
+  eleve-network:
+    external: true
