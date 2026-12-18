@@ -252,6 +252,16 @@ class ProvedorZap:
             self._salvar()
 
 
+def _form_action() -> str:
+    """Destinos do form de /login. O navegador aplica form-action também ao 302
+    que leva o código ao callback, então o callback do ChatGPT precisa constar."""
+    destinos = "'self' https://claude.ai https://claude.com http://127.0.0.1:* http://localhost:*"
+    chatgpt_callback = os.getenv("CHATGPT_OAUTH_REDIRECT_URI", "").strip()
+    if chatgpt_callback and not any(c in chatgpt_callback for c in " \t\r\n;,'\""):
+        destinos += f" {chatgpt_callback}"
+    return destinos
+
+
 def _html(titulo: str, corpo: str, status: int = 200) -> HTMLResponse:
     pagina = f"""<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>{titulo}</title>
@@ -261,6 +271,6 @@ button{{padding:10px 18px;font-size:1rem;cursor:pointer}}.erro{{color:#b00020}}<
 <body><h1>{titulo}</h1>{corpo}</body></html>"""
     return HTMLResponse(pagina, status_code=status, headers={
         "X-Frame-Options": "DENY", "Cache-Control": "no-store",
-        "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; form-action 'self' https://claude.ai https://claude.com http://127.0.0.1:* http://localhost:*",
+        "Content-Security-Policy": f"default-src 'none'; style-src 'unsafe-inline'; form-action {_form_action()}",
         "Referrer-Policy": "no-referrer",
     })
