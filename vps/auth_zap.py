@@ -42,6 +42,9 @@ REGISTROS_POR_HORA = 10
 def _callback_ok(uri: str) -> bool:
     """Callback do Claude, ou loopback http de app local (Codex etc., RFC 8252).
     O loopback é seguro aqui porque /authorize sempre exige a senha do dono."""
+    chatgpt_callback = os.getenv("CHATGPT_OAUTH_REDIRECT_URI", "").strip()
+    if chatgpt_callback and str(uri) == chatgpt_callback:
+        return True
     if uri in CALLBACKS_PERMITIDOS:
         return True
     u = urlsplit(uri)
